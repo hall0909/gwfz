@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Upload, FileText, Sparkles, CheckCircle, ArrowLeft, Settings, AlertTriangle, X, Columns, AlignLeft, Edit3, Home, Bot, Zap, History } from 'lucide-react';
 
 export default function DocumentImitation({ setCurrentView }: { setCurrentView?: (view: string) => void }) {
@@ -11,6 +11,36 @@ export default function DocumentImitation({ setCurrentView }: { setCurrentView?:
 
   const currentOverlap = 12;
   const isOverlapCompliant = currentOverlap <= overlapThreshold;
+
+  useEffect(() => {
+    const handleGenerate = () => {
+      setStep(2);
+      setTimeout(() => {
+        setIsGenerating(true);
+        setTimeout(() => {
+          setIsGenerating(false);
+          setStep(3);
+          setTimeout(() => {
+            setShowCompareModal(true);
+          }, 3000);
+        }, 2500);
+      }, 3000);
+    };
+
+    const handleReset = () => {
+      setStep(1);
+      setShowCompareModal(false);
+      setIsGenerating(false);
+    };
+
+    window.addEventListener('demo-imitation-generate', handleGenerate);
+    window.addEventListener('demo-reset', handleReset);
+
+    return () => {
+      window.removeEventListener('demo-imitation-generate', handleGenerate);
+      window.removeEventListener('demo-reset', handleReset);
+    };
+  }, []);
 
   const handleGenerate = () => {
     setIsGenerating(true);

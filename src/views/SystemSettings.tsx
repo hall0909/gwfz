@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Users, Shield, History, Search, Plus, Edit, Trash2, Download, Server, Key, Database, AlertTriangle, CheckCircle, ToggleLeft, ToggleRight, Home } from 'lucide-react';
 
 // Mock Data
@@ -21,6 +21,24 @@ export default function SystemSettings({ setCurrentView }: { setCurrentView?: (v
   const [searchQuery, setSearchQuery] = useState('');
   const [encryptionEnabled, setEncryptionEnabled] = useState(true);
   const [backupEnabled, setBackupEnabled] = useState(true);
+
+  useEffect(() => {
+    const handleSecurity = () => {
+      setActiveTab('security');
+    };
+
+    const handleReset = () => {
+      setActiveTab('permissions');
+    };
+
+    window.addEventListener('demo-settings-security', handleSecurity);
+    window.addEventListener('demo-reset', handleReset);
+
+    return () => {
+      window.removeEventListener('demo-settings-security', handleSecurity);
+      window.removeEventListener('demo-reset', handleReset);
+    };
+  }, []);
 
   return (
     <div className="h-full flex flex-col space-y-6 relative">

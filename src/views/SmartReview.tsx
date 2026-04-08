@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Upload, AlertCircle, Check, X, Info, ArrowRight, ArrowLeft, FileText, Download, ListChecks, History, MessageSquare, Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight, Sparkles, PlusCircle, CheckCircle, Home, Bot, Scan } from 'lucide-react';
 
 // Mock Data for Batch Review
@@ -21,6 +21,44 @@ export default function SmartReview({ setCurrentView }: { setCurrentView?: (view
   const [showWhitelistConfirm, setShowWhitelistConfirm] = useState<number | null>(null);
   const [showToast, setShowToast] = useState<{ visible: boolean, message: string, type: 'info' | 'success' }>({ visible: false, message: '', type: 'info' });
   const [hiddenIssues, setHiddenIssues] = useState<number[]>([]);
+
+  useEffect(() => {
+    const handleScan = () => {
+      setIsSimulatingUpload(true);
+      setTimeout(() => {
+        setIsSimulatingUpload(false);
+        setViewState('detail');
+      }, 2000);
+    };
+
+    const handleLearn = () => {
+      let count = 0;
+      const interval = setInterval(() => {
+        count++;
+        setIssueIgnoreCounts(prev => ({ ...prev, 1: count }));
+        if (count >= 3) {
+          clearInterval(interval);
+          setShowWhitelistConfirm(1);
+        }
+      }, 1500);
+    };
+
+    const handleReset = () => {
+      setViewState('upload');
+      setShowWhitelistConfirm(null);
+      setIssueIgnoreCounts({});
+    };
+
+    window.addEventListener('demo-review-scan', handleScan);
+    window.addEventListener('demo-review-learn', handleLearn);
+    window.addEventListener('demo-reset', handleReset);
+
+    return () => {
+      window.removeEventListener('demo-review-scan', handleScan);
+      window.removeEventListener('demo-review-learn', handleLearn);
+      window.removeEventListener('demo-reset', handleReset);
+    };
+  }, []);
 
   const handleUpload = () => {
     setIsSimulatingUpload(true);

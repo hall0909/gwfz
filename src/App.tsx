@@ -12,6 +12,7 @@ import SmartReview from './views/SmartReview';
 import TemplateCenter from './views/TemplateCenter';
 import KnowledgeCenter from './views/KnowledgeCenter';
 import SystemSettings from './views/SystemSettings';
+import DemoController from './components/DemoController';
 
 export default function App() {
   const [currentView, setCurrentView] = useState('dashboard');
@@ -37,6 +38,7 @@ export default function App() {
           {renderView()}
         </main>
       </div>
+      <DemoController setCurrentView={setCurrentView} />
     </div>
   );
 }
